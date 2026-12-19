@@ -1,104 +1,161 @@
-# Campus Takeover — concept prototype
-
-> **Concept prototype • Demo data.** Competition prototype for Swiggy Food for Thought 2.0. It is **not** a Swiggy product.
-> No real payments, refunds, QR validation or restaurant partnerships exist. The competition restricts public sharing, so keep this repository private and do not publish it.
+# Campus Takeover
 
 **Bring the restaurant to campus, instead of bringing the campus to the restaurant.**
-Students vote for a restaurant, reserve a *conditional* seat, and the evening only happens if demand is reached **and** the restaurant, venue, food safety, staffing and stock are all ready. Otherwise the event is cancelled and a **simulated** refund is shown.
 
-*Inspired by IIT Mandi. Designed for residential campuses across India.*
+Campus Takeover is a concept prototype developed for the Swiggy Food for Thought 2.0 competition. It explores a demand-led model for bringing restaurant-led dining experiences to residential college campuses.
 
-## Run it
+Students vote for an experience, make conditional reservations, and an event proceeds only after sufficient demand and operational readiness are established.
 
-Needs Node.js 18+ (developed on Node 22) and npm. No API keys, environment variables or backend.
+> Independent competition prototype. Not an official Swiggy product. All restaurants, reservations, transactions, operational states, and financial figures shown in the prototype are sample or illustrative data unless explicitly stated otherwise.
+
+## The Problem
+
+Students on residential campuses, particularly campuses far from the nearest town, may be able to order delivered food and still find it difficult to reach restaurant and group dining outside campus.
+
+Campus Takeover explores a different question:
+
+**Why should a large group of students travel to a restaurant when a restaurant experience can be brought to the campus?**
+
+The prototype is inspired by the IIT Mandi campus context and designed for residential campuses across India. This problem statement is a hypothesis. It has not been quantitatively validated.
+
+## The Concept
+
+**Vote → Reserve → Unlock → Feast**
+
+- **Vote:** students vote for the restaurant experience they would like on campus.
+- **Reserve:** students make a conditional reservation. Nothing is charged in the prototype.
+- **Unlock:** the event is confirmed only when every condition below is met.
+- **Feast:** confirmed students hold a ticket for one evening on campus.
+
+Reaching the reservation threshold secures demand. It does not confirm the event. An event can unlock only when:
+
+- minimum demand is reached;
+- the restaurant accepts;
+- all mandatory operational checks are complete;
+- the required venue and food-safety conditions are satisfied.
+
+If an event cannot proceed, Swiggy Operations can cancel it, and every active reservation is refunded in simulation only.
+
+## Product Experience
+
+### Student
+
+Discover upcoming takeovers, vote on the next experience, make a conditional reservation and follow demand progress toward the threshold. Before unlock, the ticket page shows reservation status only. After unlock, it shows a confirmed ticket with a demo QR placeholder. Students can cancel their own reservation before the cutoff and before unlock.
+
+### Restaurant
+
+View current reservations against the minimum threshold and capacity, accept or decline hosting, complete host-side readiness items and review illustrative event economics.
+
+### Swiggy Operations
+
+A simulated operations role. It shows each event's requirements (demand, host, venue, food safety, staffing and stock), records operations-owned verifications, unlocks events that qualify, and cancels events with simulated refunds.
+
+A separate Business Case view presents eligibility factors, a proposed rollout concept, proposed success metrics and a scale simulator. None of its figures are measured results.
+
+## Demo Scenario
+
+The seeded prototype includes three sample events. Two carry the demonstration:
+
+- **Campus Biryani Night** at 139/140 reservations, to demonstrate the threshold transition. The 140th reservation secures demand, but the event stays locked until food-safety verification is complete.
+- **Momo Evening** at 58/120 with the cutoff passed, to demonstrate an unsuccessful event and the simulated refund flow.
+
+These are seeded demonstration scenarios, not actual transactions or demand. Reset demo restores the starting state. Demo mode adds an optional presenter guide and never performs actions automatically.
+
+## Core Business Logic
+
+- **Conditional reservations:** a reservation holds a seat but confirms nothing.
+- **Demand threshold:** each event has a minimum number of reservations.
+- **Host acceptance:** the restaurant must accept hosting.
+- **Readiness verification:** eight mandatory checks. Host-owned: menu, pricing, staffing, stock and venue set-up. Operations-owned: food-safety verification, campus venue approval and crowd capacity. A failed check requires a reason.
+- **Controlled unlock:** only Operations can unlock. The rule is enforced in the domain logic, which re-checks every condition when unlocking, rather than only disabling a button in the interface.
+- **Locked terms:** price, threshold and cutoff are locked once reservations open.
+- **Cancellation and refund simulation:** cancelling an event marks every active reservation as refunded in simulation. No money moves.
+
+## Technology
+
+- React
+- TypeScript
+- Vite
+- Vitest
+- Vercel
+- Browser localStorage for the current prototype state
+
+The current version is a single-browser prototype. It has no shared backend, production authentication, or database. Consequently, state changes made in one visitor's browser are not synchronised with another visitor.
+
+## Running Locally
+
+Requires Node.js 18, 20 or later.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-Other scripts: `npm test` (58 unit tests), `npm run typecheck`, `npm run build` (typecheck + production build into `dist/`), `npm run preview`.
+Then:
 
-State is kept in the browser (`localStorage`, key `campus-takeover-demo-v2`). **Reset demo** (header and footer) always restores the starting scenario: Campus Biryani Night at **139 / 140**, Momo Evening at **58 / 120** with its cutoff passed.
-If a saved demo has gone stale (the biryani cutoff has passed), it is re-seeded automatically on load.
-
-## Screens
-
-| Route | Who | What it shows |
-| --- | --- | --- |
-| `#/student` | Student (mobile-first) | Hero, Campus Biryani Night with demand meter, Momo Evening, "Choose the next Takeover" demo voting, How it works |
-| `#/student/event/:id` | Student | Event detail, menu preview (demo data), what the ticket includes, venue / price / cancellation notes |
-| `#/student/tickets` | Student | Reservation status before unlock (no QR); confirmed ticket with demo QR after unlock |
-| `#/host/:id` | Restaurant | Capacity, minimum demand, reservations, projected revenue / surplus, event readiness, accept / decline, illustrative economics |
-| `#/ops` | Swiggy Operations | Six requirement tiles per event, verdict banner, verification switches, unlock, cancel and refund (simulated) |
-| `#/impact` | Business case | Eligibility, proposed rollout, scenario simulator, proposed metrics, ecosystem / MCP status |
-
-**Demo mode** (header) opens a 13-step presenter guide. It only tells you what to say and where to go; it never performs an action for you.
-**About** explains what is real, what is simulated, and what is a hypothesis.
-
-## Suggested walkthrough (2–3 minutes)
-
-1. **Student**: headline and Campus Biryani Night at 139 / 140, "1 more to unlock demand threshold".
-2. **Reserve my seat**: the bar reaches 140 and the moment says *Demand secured. Final operational checks pending.* The event is **not** confirmed yet; My tickets shows no QR.
-3. **Restaurant**: same demand, event readiness with the open item obvious, and the 140 / 200 / 300 economics.
-4. **Swiggy Operations**: *EVENT CANNOT UNLOCK YET*, food safety is pending, **Unlock Event** is disabled with the reason.
-5. Switch on **Food safety verified** → *ALL REQUIREMENTS COMPLETE* → **Unlock Campus Takeover**.
-6. **My tickets**: now **CONFIRMED** with the demo QR.
-7. **Momo Evening** (58 / 120, cutoff passed): *Threshold not reached* → cancel and refund 58 reservations (simulated).
-8. **Business case**: the scenario simulator (500 campuses × 4 events × 200 attendance → 400,000 tickets).
-
-## Business rules (unchanged by the redesign)
-
-- States: `Draft → Voting → Reservations open → Threshold reached → Awaiting readiness → Unlocked → Completed`; `Cancelled` reachable from any non-terminal state, enforced by an explicit transition table.
-- **Unlock rule:** minimum reservations reached **and** host accepted **and** every mandatory readiness check passed. Only Operations can unlock. The rule lives in `src/domain/lifecycle.ts` (`unlockBlockers`) and is re-checked inside the `unlockEvent` action, so the UI cannot bypass it.
-- Readiness checks: menu, pricing, staffing, stock, venue set-up (host); **food-safety verification**, campus venue approval, crowd capacity (Swiggy Operations).
-- Price, threshold and cutoff are locked once reservations open, so a host cannot move the goalposts after students pledge. The restaurant's "edit threshold" is therefore read-only once students have reserved.
-- Reservations are conditional; cancelling an event refunds every reservation (simulated, no real money moves).
-- `studentStage()` and `opsRequirements()` (in `lifecycle.ts`) derive what students and Operations see from the same rule that guards unlocking; a test checks they agree.
-
-## Illustrative economics
-
-Defaults, all editable and labelled *Illustrative economics — not Swiggy or restaurant financial data.*: ticket ₹199 (5% tax assumed included); restaurant cost ₹80 per guest + ₹9,500 fixed per event; Swiggy event fee 10% of ticket value; illustrative platform cost ₹8.98 per seat + ₹1,500 per event.
-Everything is computed from the formula in integer paise (`src/domain/economics.ts`), never hard-coded:
-
-| Scenario | Restaurant surplus | Swiggy contribution |
-| --- | --- | --- |
-| Minimum viable event, 140 | ≈ ₹3,047 | ≈ ₹29 |
-| Target event, 200 | ≈ ₹8,425 | ≈ ₹684 |
-| Stretch, 300 | ≈ ₹17,387 | ≈ ₹1,776 |
-
-The scale simulator (`src/domain/scenario.ts`) reuses the same per-event economics: 500 campuses × 4 events × 200 attendance at ₹199 and 10% gives 400,000 tickets, ₹7.96 Cr gross ticket value, ₹79.6 lakh potential fee and ₹13.68 lakh illustrative contribution. It is a scenario, not a forecast; no metric is claimed as achieved.
-
-## Research transparency
-
-No survey data, testimonials, ratings or partnerships are shown. The case for the concept is labelled *Hypothesis to validate* and *Primary research pending*. All votes, reservations and restaurants are seeded demo data ("Sample …").
-
-## MCP / Swiggy ecosystem status
-
-**Swiggy MCP is not connected in this environment.** No Swiggy MCP tools, credentials or documented endpoints are available, so nothing is called and nothing is simulated as a Swiggy response.
-The Restaurant view's discovery panel uses a local sample adapter (`src/discovery/`) labelled **"Sample data — Swiggy MCP not connected in this environment."** The `DiscoveryAdapter` interface is where a verified integration could be added later (keep credentials server-side).
-Student voting, conditional reservations, the demand threshold, readiness checks, unlock, simulated refunds and QR check-in are **custom prototype logic**, not a Swiggy capability.
-
-## Project layout
-
-```
-src/domain/      types, lifecycle (state machine, unlock guard, stage + requirement derivation), actions, economics, scenario, seed, format
-src/discovery/   adapter interface + sample adapter (MCP not connected)
-src/store.tsx    React context, localStorage persistence, demo-mode state, toasts
-src/router.ts    hash router
-src/views/       StudentView, EventDetail, MyTickets, HostView, EventEditor, OpsView, ImpactView
-src/components/  ui kit, FoodArt (original SVG illustrations), DemandMeter, Journey, Moments, EconomicsPanel, DemoGuide, AboutDialog
+```bash
+npm test
+npm run typecheck
+npm run build
 ```
 
-## Tests
+## Prototype Routes
 
-`npm test` runs 58 tests: economics (defaults, break-even, fee base, bad input, no fee on direct delivery), the scale simulator, the seed scenario, derived student stages and Operations requirements, the full walkthrough, every unlock bypass attempt (below threshold, host not accepted, failed or pending check, wrong role, skipped states), cancel / refund, voting, reservation limits and host-form validation.
-Existing tests were updated only where behaviour genuinely changed (food safety is now the pending Operations check).
+| Route | Experience |
+| --- | --- |
+| `#/student` | Student discovery, voting and event demand |
+| `#/student/event/:id` | Event details and reservation |
+| `#/student/tickets` | Reservation and ticket state |
+| `#/host/:id` | Restaurant event management and economics |
+| `#/ops` | Operational readiness and event control |
+| `#/impact` | Business case and scale scenario |
 
-## Known limitations
+## Economics
 
-- Single-browser demo: no server, real users or authentication. The role switch is a demo device, not a security boundary.
-- The "student" is one demo user; Demo mode offers a presenter tool that simulates another student reserving.
-- Seed dates are relative to the first load or reset. Cutoffs use the browser clock and there is no automatic cutoff cancellation (Operations cancels explicitly).
-- Food visuals are original SVG illustrations, not photographs. The QR is a deliberately invalid placeholder.
-- Not formally audited for WCAG conformance. It uses semantic HTML, labelled controls, visible focus, a skip link, status text alongside colour, and reduced-motion support.
+The prototype contains illustrative per-event economics (restaurant surplus and Swiggy contribution at the minimum threshold, the target capacity and a stretch case) and a scale simulator. Assumptions can be edited in the interface.
+
+**Illustrative assumptions — not Swiggy or restaurant financial data.**
+
+**Scenario, not forecast.**
+
+The calculations are implemented in the domain layer (`src/domain`) and covered by unit tests.
+
+## Swiggy Ecosystem / MCP
+
+Swiggy MCP is not connected to this prototype environment. No Swiggy MCP response is fabricated. Where discovery data is required for the demonstration, the application uses clearly labelled sample data through a local adapter.
+
+## Validation Status
+
+The concept is currently a hypothesis-driven competition prototype. The application does not present fabricated surveys, testimonials, restaurant partnerships, ratings, or achieved business metrics. Primary research is pending.
+
+## Testing
+
+`npm test` runs automated unit tests covering:
+
+- economics;
+- lifecycle and unlock guards;
+- reservations;
+- readiness checks;
+- cancellation and refund simulation;
+- voting;
+- scenario calculations.
+
+## Limitations
+
+- State is browser-local and is not shared between visitors.
+- There is no production authentication.
+- There is no real payment or refund processing.
+- There is no live restaurant integration.
+- There is no live Swiggy MCP integration.
+- The QR code is a demo placeholder and is not scannable.
+- The concept still requires validation.
+
+## Deployment
+
+The prototype is deployed at https://swiggy-campus-takeover-prototype.vercel.app as a static build on Vercel.
+
+This deployment is intended for controlled evaluation of the competition prototype. It is not an official Swiggy service. It is not access-controlled: anyone with the link can open it, and search engines are asked not to index it.
+
+## Repository Notice
+
+This repository contains material prepared for a competition submission. Keep the repository private and do not publicly redistribute, showcase, or republish the prototype or its materials without appropriate permission.
