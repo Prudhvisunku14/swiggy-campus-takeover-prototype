@@ -1,0 +1,4 @@
+# Competition prototype (demo data). Asks compliant crawlers not to crawl or index this site.
+# This is a request only, not access control: anyone with the URL can still open the site.
+User-agent: *
+Disallow: /
