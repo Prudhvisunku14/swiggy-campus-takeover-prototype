@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+*.local
+
+# environment files and secrets (none are needed to run this prototype)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# test and coverage artifacts
+coverage/
+test-results/
+playwright-report/
+.vitest/
+
+# caches and temporary files
+.cache/
+.vite/
+*.tmp
+*.temp
+*.bak
+
+# local tooling, browser profiles and deployment links (not part of the project)
+.claude/
+.playwright/
+.vercel/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
